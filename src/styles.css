@@ -229,7 +229,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 /* Banner on the catalogue */
 .hero { padding: 0.9rem 1rem 0; }
-@media (min-width: 900px) { .hero { max-width: 900px; margin: 0 auto; padding-top: 1.2rem; } }
+@media (min-width: 900px) {
+  .hero { padding-top: 1.2rem; }
+  /* full width on computers; slightly wider shape so it is not too tall */
+  .hero img { aspect-ratio: 3.6 / 1; object-position: center 45%; }
+}
 .hero img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); background: #1c3591; }
 
 @media (min-width: 900px) {
