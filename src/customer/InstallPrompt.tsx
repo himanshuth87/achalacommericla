@@ -141,13 +141,24 @@ export default function InstallPrompt() {
               Make sure this page is open in <strong>Safari</strong>
             </li>
             <li>
-              Tap the <strong>Share</strong> button <ShareIcon /> at the bottom of the screen
+              Tap the <strong>Share</strong> button <ShareIcon /> at the bottom of the screen.
+              <br />
+              <span className="muted small">
+                Newer iPhones: tap <strong>•••</strong> at the bottom right first, then <strong>Share</strong>.
+              </span>
             </li>
             <li>
               Scroll down and tap <strong>Add to Home Screen</strong> <span className="plus-box">+</span>
+              <br />
+              <span className="muted small">
+                Not in the list? Tap <strong>Edit Actions</strong> / <strong>More</strong> at the bottom and add it.
+              </span>
             </li>
             <li>
-              Tap <strong>Add</strong>. Then open the app from your home screen.
+              Keep <strong>Open as Web App</strong> switched on (if shown) and tap <strong>Add</strong>.
+            </li>
+            <li>
+              Open the <strong>AC</strong> icon from your Home Screen, then tap <strong>Enable notifications</strong>.
             </li>
           </ol>
         ) : showSteps && mode === 'android-manual' ? (
