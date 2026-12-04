@@ -137,7 +137,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 /* ============ Customer shop ============ */
 .shop { min-height: 100dvh; }
 .shop-header {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center;
+  position: sticky; top: 0; z-index: 20;
   padding: calc(0.6rem + env(safe-area-inset-top)) 1rem 0.6rem; background: var(--brand); color: #fff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
 }
@@ -147,7 +147,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .shop-brand strong { font-size: 1.05rem; letter-spacing: 0.01em; }
 .shop-brand small { font-size: 0.75rem; opacity: 0.75; }
 
-.shop-main { max-width: 1100px; margin: 0 auto; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+.shop-header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; }
+@media (min-width: 900px) { .shop-header-inner { padding: 0 1rem; } }
+.shop-main { max-width: 1200px; margin: 0 auto; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 .filters {
   position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 10; padding: 0.75rem 1rem 0.15rem;
   background: rgba(244, 245, 248, 0.95); backdrop-filter: blur(8px);
@@ -158,14 +160,16 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; padding: 0.4rem 1rem; }
 @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; } }
-@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 1.1rem; } }
+@media (min-width: 1150px) { .grid { grid-template-columns: repeat(5, 1fr); } }
 .product-card {
   display: flex; flex-direction: column; background: #fff; border-radius: var(--radius); overflow: hidden;
   text-decoration: none; box-shadow: var(--shadow); transition: transform 0.12s, box-shadow 0.15s;
 }
 .product-card:active { transform: scale(0.98); }
-.product-img { aspect-ratio: 1; background: #eef0f4; display: grid; place-items: center; }
-.product-img img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(23, 28, 42, 0.12); } }
+.product-img { aspect-ratio: 1; background: #fff; display: grid; place-items: center; border-bottom: 1px solid #eef0f4; }
+.product-img img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
 .product-meta { padding: 0.6rem 0.7rem 0.75rem; display: flex; flex-direction: column; gap: 0.1rem; }
 .product-name { font-weight: 600; font-size: 0.93rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .product-code { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
@@ -225,4 +229,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 /* Banner on the catalogue */
 .hero { padding: 0.9rem 1rem 0; }
+@media (min-width: 900px) { .hero { max-width: 900px; margin: 0 auto; padding-top: 1.2rem; } }
 .hero img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); background: #1c3591; }
+
+@media (min-width: 900px) {
+  .product-page { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; padding: 0 1rem 2rem; }
+  .product-page .back-link, .product-page .empty, .product-page .error { grid-column: 1 / -1; justify-self: start; }
+  .product-page .back-link { padding-left: 0; }
+  .product-page .gallery { margin: 0; }
+  .product-page .gallery-slide { aspect-ratio: auto; height: min(560px, calc(100dvh - 150px)); }
+  .product-page .gallery-slide img { height: min(560px, calc(100dvh - 150px)); padding: 1rem; }
+  .product-page .skeleton-gallery { aspect-ratio: auto; height: min(560px, calc(100dvh - 150px)); }
+  .product-page .product-info { padding-top: 0.5rem; }
+  .product-info h1 { font-size: 1.9rem; }
+}

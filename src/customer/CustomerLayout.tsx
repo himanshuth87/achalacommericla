@@ -6,6 +6,7 @@ export default function CustomerLayout() {
   return (
     <div className="shop">
       <header className="shop-header">
+        <div className="shop-header-inner">
         <Link to="/" className="shop-brand">
           <img src="/icons/icon-192.png" alt="" />
           <span>
@@ -13,6 +14,7 @@ export default function CustomerLayout() {
             <small>{APP_NAME}</small>
           </span>
         </Link>
+        </div>
       </header>
       <Outlet />
       <InstallPrompt />
