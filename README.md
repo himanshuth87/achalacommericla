@@ -1,0 +1,120 @@
+# Bag Catalogue PWA
+
+A mobile-first web app for a bag business. Built with React + TypeScript, Supabase and Cloudflare Pages.
+
+Built in stages:
+
+| Stage | What | Status |
+|---|---|---|
+| 1 | Admin panel and photo upload | ✅ ready to test |
+| 2 | Customer catalogue (grid, search, filter, gallery, install popup) | next |
+| 3 | WhatsApp button and link preview | |
+| 4 | Push notifications | |
+
+---
+
+## Stage 1 setup (about 20 minutes)
+
+### 1. Create the Supabase project
+1. Go to https://supabase.com, sign up and click **New project**. Pick the region nearest your customers (for India: **Mumbai**).
+2. When it's ready, open **SQL Editor → New query**. Paste the whole file
+   `supabase/migrations/20261204000001_stage1_admin_products.sql` and click **Run**.
+   You should see "Success". This creates the tables, the security rules and the photo storage.
+3. **Turn off public sign-up:** **Authentication → Sign In / Providers** → switch off
+   **"Allow new users to sign up"** → Save. Only the Owner can add team members.
+
+### 2. Create the first Owner account
+1. **Authentication → Users → Add user → Create new user**. Enter your email and a password and tick **Auto Confirm User**.
+2. In **SQL Editor**, run (with your email):
+   ```sql
+   insert into public.profiles (id, email, full_name, role)
+   select id, email, 'Your Name', 'owner' from auth.users where email = 'you@example.com';
+   ```
+
+### 3. Deploy the "manage staff" server function
+This lets the Owner add and remove staff. The secret service key stays on Supabase's server.
+
+**Easiest (in the browser):** **Edge Functions → Deploy a new function → Via Editor**. Name it exactly
+`manage-staff`, replace the sample code with the contents of `supabase/functions/manage-staff/index.ts`, and click **Deploy**.
+
+**Or with the command line:**
+```bash
+npx supabase login
+```
+```bash
+npx supabase functions deploy manage-staff --project-ref YOUR-PROJECT-REF
+```
+
+### 4. Run the app on your computer (optional)
+1. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API**
+   (Project URL and the **anon / publishable** key — never the service_role / secret key).
+2. Run:
+   ```bash
+   npm install
+   ```
+   ```bash
+   npm run dev
+   ```
+3. Open http://localhost:5173/admin
+
+### 5. Put it online with Cloudflare Pages
+1. Go to https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git**, choose this GitHub repository.
+2. Build settings:
+   - Framework preset: **React (Vite)** (or None)
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+3. **Environment variables** (Production and Preview):
+   - `VITE_SUPABASE_URL` – your Project URL
+   - `VITE_SUPABASE_ANON_KEY` – anon / publishable key
+   - `VITE_APP_NAME` – your app name
+   - `VITE_BRAND_NAME` – your brand name
+   - `NODE_VERSION` – `22`
+4. Click **Save and Deploy**. Your app will be at `https://<project>.pages.dev`. Admin panel: `/admin`.
+5. In Supabase → **Authentication → URL Configuration**, set **Site URL** to that address.
+
+---
+
+## Stage 1 test checklist (try it on your phone)
+
+- [ ] Open `/admin`, sign in as Owner.
+- [ ] **Settings**: save the WhatsApp number (e.g. `919876543210`).
+- [ ] **Settings → Team**: add a Staff member. Sign in as them in another browser: they can add/edit but see no Delete button and no Settings options.
+- [ ] **Add product**: pick 3–4 photos from the gallery and take one with the camera. Watch each photo compress and upload with a progress bar.
+- [ ] Turn on airplane mode while uploading → the photo shows **Failed** → turn it off and tap **Retry**.
+- [ ] Reorder with ◀ ▶, tap ★ to choose the cover.
+- [ ] **Save draft** → it appears in the list as *Draft*, with "Added by … · date".
+- [ ] Open it again, tap **Publish and notify** → confirm → status becomes *Published*.
+  (The notification itself is connected in Stage 4.)
+- [ ] **Hide from customers**, then **Show to customers again**.
+- [ ] Try a second product with the same code → you get a clear error.
+- [ ] As Owner, **Delete product** → confirm → gone (its photos are removed from storage too).
+- [ ] Search and the Draft / Published / Hidden filters on the list.
+
+---
+
+## How it is built
+
+- `src/admin/` – admin panel (`/admin`), loaded only for admins so customers download less.
+- `src/lib/photos.ts` – compresses each photo in the browser to max 1600px (~200–400 KB) plus a 600px thumbnail before upload.
+- `src/lib/upload.ts` – uploads with a progress bar; failed uploads can be retried.
+- `supabase/migrations/` – database tables and security rules:
+  - Anyone can read **published** products and the settings (WhatsApp number).
+  - Only signed-in team members can add or edit; only the Owner can delete products, change settings or manage staff.
+  - `save_product` saves a product and its ordered photo list in one step.
+- `supabase/functions/manage-staff/` – server function for adding/removing team members.
+
+Note: photo files are in a public bucket with random file names. A hidden product's photos can't be found by customers in the app, but anyone who already has a photo's exact link can still open it.
+
+## Free tier limits (check the pricing pages; they change)
+
+**Supabase Free**
+- 1 GB file storage → roughly 3,000–5,000 compressed photos (with thumbnails).
+- 5 GB egress (data downloaded) per month, plus 5 GB cached. This is the limit you are most likely to hit: the app shows small thumbnails in lists to save bandwidth.
+- 500 MB database (far more than this app needs).
+- 500,000 Edge Function calls per month.
+- 2 free projects. **A free project pauses after 1 week with no activity.** You can restore it from the dashboard. Upgrade to Pro (about $25/month) to stop that.
+
+**Cloudflare Pages Free**
+- Unlimited visits and bandwidth for the app itself.
+- 500 builds (deploys) per month, one at a time.
+- Pages Functions (used in Stage 3 for WhatsApp link previews) share the Workers free limit of 100,000 requests per day.
