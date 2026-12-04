@@ -30,24 +30,49 @@ type ProductWithPeople = Product & {
 
 const CONCURRENT_UPLOADS = 2;
 
+/** Unsaved work is kept in the browser so it survives tab switches and page reloads. */
+interface Draft {
+  productId: string;
+  name: string;
+  code: string;
+  category: Category | '';
+  description: string;
+  coverId: string | null;
+  photos: Array<{ id: string; path: string; width?: number | null; height?: number | null; saved: boolean }>;
+}
+const draftKey = (routeId?: string) => `product-draft:${routeId ?? 'new'}`;
+function readDraft(routeId?: string): Draft | null {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey(routeId)) || 'null');
+  } catch {
+    return null;
+  }
+}
+const clearDraft = (routeId?: string) => localStorage.removeItem(draftKey(routeId));
+const draftPhotos = (d: Draft): PhotoItem[] =>
+  d.photos.map((p) => ({ ...p, preview: thumbUrl(p.path), status: 'done', progress: 100 }));
+
 export default function ProductEditorPage() {
   const { id: routeId } = useParams();
   const isNew = !routeId;
   const navigate = useNavigate();
   const { profile } = useAuth();
 
-  const [productId] = useState(() => routeId ?? uuid());
+  const [draft] = useState(() => readDraft(routeId));
+  const startDraft = isNew ? draft : null; // drafts of existing products are applied after loading
+  const [productId] = useState(() => routeId ?? draft?.productId ?? uuid());
   const [existing, setExisting] = useState<ProductWithPeople | null>(null);
   const [loading, setLoading] = useState(!isNew);
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
-  const [category, setCategory] = useState<Category | ''>('');
-  const [description, setDescription] = useState('');
-  const [photos, setPhotos] = useState<PhotoItem[]>([]);
-  const [coverId, setCoverId] = useState<string | null>(null);
+  const [name, setName] = useState(startDraft?.name ?? '');
+  const [code, setCode] = useState(startDraft?.code ?? '');
+  const [category, setCategory] = useState<Category | ''>(startDraft?.category ?? '');
+  const [description, setDescription] = useState(startDraft?.description ?? '');
+  const [photos, setPhotos] = useState<PhotoItem[]>(() => (startDraft ? draftPhotos(startDraft) : []));
+  const [coverId, setCoverId] = useState<string | null>(startDraft?.coverId ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(!!draft);
+  const [restored] = useState(!!draft);
 
   const started = useRef(new Set<string>());
   const aborters = useRef(new Map<string, AbortController>());
@@ -89,6 +114,14 @@ export default function ProductEditorPage() {
             saved: true,
           })),
       );
+      if (draft) {
+        setName(draft.name);
+        setCode(draft.code);
+        setCategory(draft.category);
+        setDescription(draft.description);
+        setCoverId(draft.coverId);
+        setPhotos(draftPhotos(draft));
+      }
     })();
   }, [isNew, productId]);
 
@@ -99,6 +132,24 @@ export default function ProductEditorPage() {
     window.addEventListener('beforeunload', h);
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty]);
+
+  // ---------- Keep a copy of unsaved work ----------
+  useEffect(() => {
+    if (!dirty || loading) return;
+    const d: Draft = {
+      productId,
+      name,
+      code,
+      category,
+      description,
+      coverId,
+      // only finished photos can be restored; unfinished ones must be chosen again
+      photos: photos
+        .filter((p) => p.status === 'done')
+        .map((p) => ({ id: p.id, path: p.path, width: p.width, height: p.height, saved: p.saved })),
+    };
+    localStorage.setItem(draftKey(routeId), JSON.stringify(d));
+  }, [dirty, loading, productId, routeId, name, code, category, description, coverId, photos]);
 
   const update = useCallback((id: string, patch: Partial<PhotoItem>) => {
     setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
@@ -244,6 +295,7 @@ export default function ProductEditorPage() {
         window.alert(`Product published, but the notification could not be sent: ${(e as Error).message}`);
       }
     }
+    clearDraft(routeId);
     setDirty(false);
     setBusy(false);
     navigate('/admin', { replace: true });
@@ -260,6 +312,7 @@ export default function ProductEditorPage() {
       return setError(friendlyError(error));
     }
     await deletePhotoFiles(paths);
+    clearDraft(routeId);
     setDirty(false);
     navigate('/admin', { replace: true });
   }
@@ -269,6 +322,7 @@ export default function ProductEditorPage() {
     // photos uploaded in this session but never saved are removed
     const orphans = photos.filter((p) => !p.saved && p.status === 'done').map((p) => p.path);
     deletePhotoFiles(orphans);
+    clearDraft(routeId);
     setDirty(false);
     navigate('/admin');
   }
@@ -294,6 +348,24 @@ export default function ProductEditorPage() {
               Last edited by {existing.editor.full_name || existing.editor.email} on {formatDateTime(existing.updated_at)}
             </>
           )}
+        </p>
+      )}
+
+      {restored && (
+        <p className="notice">
+          Your unsaved changes were restored.{' '}
+          <button
+            type="button"
+            className="linkish"
+            onClick={async () => {
+              if (!window.confirm('Discard the restored changes?')) return;
+              await deletePhotoFiles(photos.filter((p) => !p.saved && p.status === 'done').map((p) => p.path));
+              clearDraft(routeId);
+              window.location.reload();
+            }}
+          >
+            Start over
+          </button>
         </p>
       )}
 

@@ -101,3 +101,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); out
 
 .team { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.7rem; }
 .login h1 { margin-top: 15vh; }
+
+.notice { background: #eef4ff; border: 1px solid #cfdcf5; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); text-decoration: underline; cursor: pointer; }

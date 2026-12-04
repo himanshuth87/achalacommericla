@@ -19,28 +19,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    let loadedUserId: string | null | undefined; // undefined = not checked yet
+
     async function load(s: Session | null) {
       setSession(s);
+      const uid = s?.user.id ?? null;
+      // Same person as before (e.g. returning to the tab, token refresh):
+      // keep everything on screen, do not show "Loading…".
+      if (uid === loadedUserId) return;
+      loadedUserId = uid;
       if (!s) {
         setProfile(null);
         setLoading(false);
         return;
       }
+      setLoading(true);
       const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
-      if (!cancelled) {
+      if (!cancelled && loadedUserId === uid) {
         setProfile((data as Profile) ?? null);
         setLoading(false);
       }
     }
     supabase.auth.getSession().then(({ data }) => load(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-        setLoading(true);
-        // defer: calling supabase inside this callback can deadlock
-        setTimeout(() => load(s), 0);
-      } else {
-        setSession(s);
-      }
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      // defer: calling supabase inside this callback can deadlock
+      setTimeout(() => load(s), 0);
     });
     return () => {
       cancelled = true;
