@@ -1,0 +1,10 @@
+// Cloudflare Workers config: serves the built app from ./dist.
+// "single-page-application" makes links like /admin or /p/123 open the app.
+{
+  "name": "achalacommercial",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

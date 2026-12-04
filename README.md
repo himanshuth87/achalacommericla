@@ -57,19 +57,16 @@ npx supabase functions deploy manage-staff --project-ref YOUR-PROJECT-REF
    ```
 3. Open http://localhost:5173/admin
 
-### 5. Put it online with Cloudflare Pages
-1. Go to https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git**, choose this GitHub repository.
-2. Build settings:
-   - Framework preset: **React (Vite)** (or None)
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-3. **Environment variables** (Production and Preview):
+### 5. Put it online with Cloudflare
+1. https://dash.cloudflare.com → **Compute → Workers & Pages → Create** → import the GitHub repository.
+2. Build command: `npm run build`. Deploy command: `npx wrangler deploy` (settings are in `wrangler.jsonc`).
+3. **Settings → Build → Variables and secrets** (these are *build* variables — the app reads them while it is built):
    - `VITE_SUPABASE_URL` – your Project URL
-   - `VITE_SUPABASE_ANON_KEY` – anon / publishable key
+   - `VITE_SUPABASE_ANON_KEY` – the **sb_publishable_…** key (never the secret key)
    - `VITE_APP_NAME` – `Online Catalogue`
    - `VITE_BRAND_NAME` – `Achala Commercial`
    - `NODE_VERSION` – `22`
-4. Click **Save and Deploy**. Your app will be at `https://<project>.pages.dev`. Admin panel: `/admin`.
+4. Deploy. Your app will be at `https://achalacommercial.<your-subdomain>.workers.dev`. Admin panel: `/admin`.
 5. In Supabase → **Authentication → URL Configuration**, set **Site URL** to that address.
 
 ---
@@ -114,7 +111,7 @@ Note: photo files are in a public bucket with random file names. A hidden produc
 - 500,000 Edge Function calls per month.
 - 2 free projects. **A free project pauses after 1 week with no activity.** You can restore it from the dashboard. Upgrade to Pro (about $25/month) to stop that.
 
-**Cloudflare Pages Free**
+**Cloudflare Free (Workers static assets)**
 - Unlimited visits and bandwidth for the app itself.
 - 500 builds (deploys) per month, one at a time.
-- Pages Functions (used in Stage 3 for WhatsApp link previews) share the Workers free limit of 100,000 requests per day.
+- Code that runs on Cloudflare (used in Stage 3 for WhatsApp link previews) has a free limit of 100,000 requests per day.
