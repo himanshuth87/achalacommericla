@@ -16,7 +16,7 @@ function manifest(env: Record<string, string>): Plugin {
       display: 'standalone',
       orientation: 'portrait',
       background_color: '#f4f5f8',
-      theme_color: '#1f2a44',
+      theme_color: '#1c3591',
       icons: [
         { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

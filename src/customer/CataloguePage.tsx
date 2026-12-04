@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { BRAND_NAME } from '../lib/config';
 import { thumbUrl } from '../lib/photos';
 import { CATEGORIES, type Category } from '../lib/types';
 import { cachedCatalogue, fetchCatalogue, type CatalogueItem } from './data';
@@ -44,6 +45,17 @@ export default function CataloguePage() {
 
   return (
     <main className="shop-main">
+      <div className="hero">
+        <img
+          src="/banner-800.webp"
+          srcSet="/banner-800.webp 800w, /banner-1600.webp 1600w"
+          sizes="(min-width: 1100px) 1068px, calc(100vw - 2rem)"
+          width={2000}
+          height={667}
+          alt={`${BRAND_NAME} – bags`}
+          fetchPriority="high"
+        />
+      </div>
       <div className="filters">
         <div className="search-box">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
