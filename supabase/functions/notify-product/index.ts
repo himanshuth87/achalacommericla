@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const productId = String(body.product_id ?? '');
   const siteUrl = String(body.site_url ?? req.headers.get('origin') ?? '').replace(/\/+$/, '');
+  const brand = String(body.brand_name ?? '').trim().slice(0, 60) || 'our shop';
   if (!/^https?:\/\//.test(siteUrl)) return json({ error: 'Missing site address' }, 400);
 
   const { data: config } = await admin.from('push_config').select('public_key, private_key').eq('id', 1).maybeSingle();
@@ -62,8 +63,8 @@ Deno.serve(async (req) => {
     ? `${supabaseUrl}/storage/v1/object/public/product-photos/${cover.replace(/\.jpg$/, '_thumb.jpg')}`
     : undefined;
   const payload = JSON.stringify({
-    title: `New bag: ${product.name}`,
-    body: `${product.category} · Code ${product.code}. Tap to see photos.`,
+    title: `New arrival from ${brand}`,
+    body: `${product.name} · ${product.category} · Code ${product.code}. Tap to see photos.`,
     url: `/p/${product.id}`,
     image,
     tag: `product-${product.id}`,

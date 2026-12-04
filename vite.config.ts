@@ -8,7 +8,7 @@ function manifest(env: Record<string, string>): Plugin {
   const json = JSON.stringify(
     {
       name: `${brand} – ${name}`,
-      short_name: brand.length <= 15 ? brand : name,
+      short_name: brand, // name under the home-screen icon and in notifications
       description: `${brand} bag catalogue: Business, Campus, Trekking, Junior and Trolley bags.`,
       id: '/',
       start_url: '/?source=app',
@@ -33,6 +33,10 @@ function manifest(env: Record<string, string>): Plugin {
         res.setHeader('Content-Type', 'application/manifest+json');
         res.end(json);
       });
+    },
+    transformIndexHtml(html) {
+      // iPhone uses this as the name under the home-screen icon and in notifications
+      return html.replace(/(name="apple-mobile-web-app-title" content=")[^"]*"/, `$1${brand.replace(/"/g, '')}"`);
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: json });

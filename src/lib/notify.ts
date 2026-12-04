@@ -1,3 +1,4 @@
+import { BRAND_NAME } from './config';
 import { supabase } from './supabase';
 
 export interface NotifyResult {
@@ -29,5 +30,9 @@ export async function callFunction<T>(name: string, body: Record<string, unknown
  * Only call after the product is saved as published (all photos uploaded).
  */
 export function sendProductNotification(productId: string): Promise<NotifyResult> {
-  return callFunction<NotifyResult>('notify-product', { product_id: productId, site_url: window.location.origin });
+  return callFunction<NotifyResult>('notify-product', {
+    product_id: productId,
+    site_url: window.location.origin,
+    brand_name: BRAND_NAME,
+  });
 }
