@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { BRAND_NAME } from '../lib/config';
 import { thumbUrl } from '../lib/photos';
 import { CATEGORIES, type Category } from '../lib/types';
+import WhatsAppButton from './WhatsAppButton';
 import { cachedCatalogue, fetchCatalogue, type CatalogueItem } from './data';
 
 const SCROLL_KEY = 'catalogue-scroll';
@@ -44,18 +45,19 @@ export default function CataloguePage() {
   }, [items, q, cat]);
 
   return (
-    <main className="shop-main">
-      <div className="hero">
+    <>
+    <div className="hero">
         <img
           src="/banner-800.webp"
           srcSet="/banner-800.webp 800w, /banner-1600.webp 1600w"
-          sizes="(min-width: 1100px) 1068px, calc(100vw - 2rem)"
+          sizes="100vw"
           width={2000}
           height={667}
           alt={`${BRAND_NAME} – bags`}
           fetchPriority="high"
         />
       </div>
+    <main className="shop-main">
       <div className="filters">
         <div className="search-box">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -103,24 +105,26 @@ export default function CataloguePage() {
 
       <div className="grid">
         {shown.map((p, i) => (
-          <Link
-            key={p.id}
-            to={`/p/${p.id}`}
-            className="product-card"
-            onClick={() => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}
-          >
-            <div className="product-img">
-              {p.cover ? (
-                <img src={thumbUrl(p.cover.storage_path)} alt={p.name} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
-              ) : (
-                <span className="muted small">No photo</span>
-              )}
-            </div>
-            <div className="product-meta">
-              <span className="product-name">{p.name}</span>
-              <span className="product-code">{p.code}</span>
-            </div>
-          </Link>
+          <div key={p.id} className="product-card">
+            <Link
+              to={`/p/${p.id}`}
+              className="product-link"
+              onClick={() => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))}
+            >
+              <div className="product-img">
+                {p.cover ? (
+                  <img src={thumbUrl(p.cover.storage_path)} alt={p.name} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                ) : (
+                  <span className="muted small">No photo</span>
+                )}
+              </div>
+              <div className="product-meta">
+                <span className="product-name">{p.name}</span>
+                <span className="product-code">{p.code}</span>
+              </div>
+            </Link>
+            <WhatsAppButton product={p} variant="icon" />
+          </div>
         ))}
       </div>
       {items && shown.length > 0 && (
@@ -129,5 +133,6 @@ export default function CataloguePage() {
         </p>
       )}
     </main>
+    </>
   );
 }

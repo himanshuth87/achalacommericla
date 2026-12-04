@@ -7,8 +7,8 @@ Built in stages:
 | Stage | What | Status |
 |---|---|---|
 | 1 | Admin panel and photo upload | ✅ done |
-| 2 | Customer catalogue (grid, search, filter, gallery, install popup) | ✅ ready to test |
-| 3 | WhatsApp button and link preview | |
+| 2 | Customer catalogue (grid, search, filter, gallery, install popup) | ✅ done |
+| 3 | WhatsApp button and link preview | ✅ ready to test |
 | 4 | Push notifications | |
 
 ---
@@ -107,11 +107,23 @@ Publish 3–4 products first. Then open the main address (without `/admin`):
 
 Tip: to see the popup again while testing, use a private/incognito tab.
 
+## Stage 3 test checklist (WhatsApp)
+
+- [ ] Every product card has a green WhatsApp button; the product page has "Enquire on WhatsApp".
+- [ ] Tapping it opens WhatsApp to the number in Settings with:
+      "Hello, I am interested in <name>, code <code>. Link: <product link>. Please share details."
+- [ ] Change the number in admin Settings → the buttons use the new number (reload the page).
+- [ ] Paste a product link into a WhatsApp chat → the preview shows the bag's cover photo and name.
+- [ ] Paste the main link → the preview shows the store banner.
+
+WhatsApp remembers previews. If you shared a link before Stage 3, add `?v=2` to the end to see the new preview.
+
 ## How it is built
 
 - `src/customer/` – customer catalogue (`/`) and product page (`/p/<id>`), plus the install popup.
 - `src/admin/` – admin panel (`/admin`), loaded only for admins so customers download less.
 - `public/sw.js` + `manifest.webmanifest` – make the site installable as an app.
+- `worker/index.ts` – Cloudflare Worker that adds the WhatsApp link-preview tags (cover photo, name) to `/` and `/p/<id>`.
 - `src/lib/photos.ts` – compresses each photo in the browser to max 1600px (~200–400 KB) plus a 600px thumbnail before upload.
 - `src/lib/upload.ts` – uploads with a progress bar; failed uploads can be retried.
 - `supabase/migrations/` – database tables and security rules:

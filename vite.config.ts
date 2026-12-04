@@ -36,6 +36,18 @@ function manifest(env: Record<string, string>): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: json });
+      // Read by the Cloudflare Worker (worker/index.ts) to build WhatsApp link previews.
+      // Only public values: the same ones already inside the app's JavaScript.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'app-config.json',
+        source: JSON.stringify({
+          supabaseUrl: env.VITE_SUPABASE_URL || '',
+          supabaseKey: env.VITE_SUPABASE_ANON_KEY || '',
+          appName: name,
+          brandName: brand,
+        }),
+      });
     },
   };
 }

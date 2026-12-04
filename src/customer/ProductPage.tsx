@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { APP_NAME, BRAND_NAME } from '../lib/config';
 import { cachedCatalogue, fetchProduct, type ProductDetail } from './data';
 import Gallery from './Gallery';
+import WhatsAppButton from './WhatsAppButton';
 
 export default function ProductPage() {
   const { id = '' } = useParams();
@@ -55,6 +56,9 @@ export default function ProductPage() {
               Code: <strong>{product.code}</strong>
             </p>
             {product.description && <p className="description">{product.description}</p>}
+            <div className="wa-bar">
+              <WhatsAppButton product={product} variant="full" />
+            </div>
           </section>
         </>
       )}
