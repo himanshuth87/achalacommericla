@@ -1,6 +1,6 @@
-# Bag Catalogue PWA
+# Online Catalogue – Achala Commercial
 
-A mobile-first web app for a bag business. Built with React + TypeScript, Supabase and Cloudflare Pages.
+A mobile-first web app (PWA) for Achala Commercial, a bag business. Built with React + TypeScript, Supabase and Cloudflare Pages.
 
 Built in stages:
 
@@ -66,8 +66,8 @@ npx supabase functions deploy manage-staff --project-ref YOUR-PROJECT-REF
 3. **Environment variables** (Production and Preview):
    - `VITE_SUPABASE_URL` – your Project URL
    - `VITE_SUPABASE_ANON_KEY` – anon / publishable key
-   - `VITE_APP_NAME` – your app name
-   - `VITE_BRAND_NAME` – your brand name
+   - `VITE_APP_NAME` – `Online Catalogue`
+   - `VITE_BRAND_NAME` – `Achala Commercial`
    - `NODE_VERSION` – `22`
 4. Click **Save and Deploy**. Your app will be at `https://<project>.pages.dev`. Admin panel: `/admin`.
 5. In Supabase → **Authentication → URL Configuration**, set **Site URL** to that address.
@@ -77,7 +77,7 @@ npx supabase functions deploy manage-staff --project-ref YOUR-PROJECT-REF
 ## Stage 1 test checklist (try it on your phone)
 
 - [ ] Open `/admin`, sign in as Owner.
-- [ ] **Settings**: save the WhatsApp number (e.g. `919876543210`).
+- [ ] **Settings**: the WhatsApp number is already set to `918092730281` (91 = India). Change it here any time.
 - [ ] **Settings → Team**: add a Staff member. Sign in as them in another browser: they can add/edit but see no Delete button and no Settings options.
 - [ ] **Add product**: pick 3–4 photos from the gallery and take one with the camera. Watch each photo compress and upload with a progress bar.
 - [ ] Turn on airplane mode while uploading → the photo shows **Failed** → turn it off and tap **Retry**.

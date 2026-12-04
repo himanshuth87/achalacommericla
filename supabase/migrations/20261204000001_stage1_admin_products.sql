@@ -65,7 +65,7 @@ create table public.settings (
   whatsapp_number text not null default '' check (whatsapp_number ~ '^[0-9]{0,15}$'),
   updated_at      timestamptz not null default now()
 );
-insert into public.settings (id) values (1);
+insert into public.settings (id, whatsapp_number) values (1, '918092730281');
 
 -- ---------- Helper functions ----------
 create or replace function public.is_admin()
