@@ -54,6 +54,11 @@ export default function ProductListPage() {
         <Link to="/admin/products/new" className="btn primary">+ Add product</Link>
       </div>
 
+      <p className="small">
+        <a href="/" target="_blank" rel="noreferrer">
+          View the customer catalogue ↗
+        </a>
+      </p>
       <input
         type="search"
         className="search"

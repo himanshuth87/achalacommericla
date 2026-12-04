@@ -1,6 +1,46 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+/** Writes manifest.webmanifest (the "app" description phones use when installing). */
+function manifest(env: Record<string, string>): Plugin {
+  const name = env.VITE_APP_NAME || 'Online Catalogue';
+  const brand = env.VITE_BRAND_NAME || 'Achala Commercial';
+  const json = JSON.stringify(
+    {
+      name: `${brand} – ${name}`,
+      short_name: brand.length <= 15 ? brand : name,
+      description: `${brand} bag catalogue: Business, Campus, Trekking, Junior and Trolley bags.`,
+      id: '/',
+      start_url: '/?source=app',
+      scope: '/',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#f4f5f8',
+      theme_color: '#1f2a44',
+      icons: [
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    },
+    null,
+    2,
+  );
+  return {
+    name: 'web-manifest',
+    configureServer(server) {
+      server.middlewares.use('/manifest.webmanifest', (_req, res) => {
+        res.setHeader('Content-Type', 'application/manifest+json');
+        res.end(json);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: json });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  return { plugins: [react(), manifest(env)] };
 });

@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { MAX_PHOTOS } from '../lib/config';
 import { formatDateTime, friendlyError } from '../lib/format';
 import { sendProductNotification } from '../lib/notify';
-import { compressPhoto, thumbUrl } from '../lib/photos';
+import { compressPhoto } from '../lib/compress';
+import { thumbUrl } from '../lib/photos';
 import { supabase } from '../lib/supabase';
 import { CATEGORIES, STATUS_LABEL, type Category, type Product, type ProductPhoto, type ProductStatus } from '../lib/types';
 import { deletePhotoFiles, uploadWithProgress } from '../lib/upload';
@@ -335,6 +336,9 @@ export default function ProductEditorPage() {
 
   return (
     <div className="editor">
+      <button className="back-link flush" disabled={busy} onClick={cancel}>
+        ‹ Products
+      </button>
       <div className="row between">
         <h1>{isNew ? 'Add product' : 'Edit product'}</h1>
         {existing && <span className={`badge ${existing.status}`}>{STATUS_LABEL[existing.status]}</span>}
@@ -553,9 +557,6 @@ export default function ProductEditorPage() {
             )}
           </>
         )}
-        <button className="btn ghost" disabled={busy} onClick={cancel}>
-          Cancel
-        </button>
       </div>
 
       {existing && profile?.role === 'owner' && (

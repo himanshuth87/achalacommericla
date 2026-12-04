@@ -6,8 +6,8 @@ Built in stages:
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | Admin panel and photo upload | ✅ ready to test |
-| 2 | Customer catalogue (grid, search, filter, gallery, install popup) | next |
+| 1 | Admin panel and photo upload | ✅ done |
+| 2 | Customer catalogue (grid, search, filter, gallery, install popup) | ✅ ready to test |
 | 3 | WhatsApp button and link preview | |
 | 4 | Push notifications | |
 
@@ -89,9 +89,29 @@ npx supabase functions deploy manage-staff --project-ref YOUR-PROJECT-REF
 
 ---
 
+## Stage 2 test checklist (customer side)
+
+Publish 3–4 products first. Then open the main address (without `/admin`):
+
+- [ ] Grid of cover photos, newest first. Only **Published** products appear (not Draft or Hidden).
+- [ ] Search by name and by code; tap each category; "All" shows everything.
+- [ ] Tap a product → swipe the photos left/right; the dots and "1 / 3" counter follow.
+- [ ] "‹ All bags" goes back to the same place in the list.
+- [ ] **Android (Chrome):** open a product link → after ~4 seconds the popup "Install our app for daily product updates" appears → **Install** opens Chrome's install box → app icon appears on the home screen.
+- [ ] Open the installed app → no popup.
+- [ ] **iPhone (Safari):** popup → **Install** shows the Share → Add to Home Screen steps.
+- [ ] **iPhone (Chrome):** popup asks to open the link in Safari, with a Copy link button.
+- [ ] Send the link in Instagram/Facebook and open it there → popup asks to open in Chrome/Safari.
+- [ ] Tap **Not now** → reload → popup does not come back (it waits 7 days).
+- [ ] Hide a product in admin → its link shows "This product is no longer available".
+
+Tip: to see the popup again while testing, use a private/incognito tab.
+
 ## How it is built
 
+- `src/customer/` – customer catalogue (`/`) and product page (`/p/<id>`), plus the install popup.
 - `src/admin/` – admin panel (`/admin`), loaded only for admins so customers download less.
+- `public/sw.js` + `manifest.webmanifest` – make the site installable as an app.
 - `src/lib/photos.ts` – compresses each photo in the browser to max 1600px (~200–400 KB) plus a 600px thumbnail before upload.
 - `src/lib/upload.ts` – uploads with a progress bar; failed uploads can be retried.
 - `supabase/migrations/` – database tables and security rules:
