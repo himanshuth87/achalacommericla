@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router-dom';
 import { APP_NAME, BRAND_NAME } from '../lib/config';
 import InstallPrompt from './InstallPrompt';
+import NotifyBar from './NotifyBar';
 
 export default function CustomerLayout() {
   return (
@@ -16,6 +17,7 @@ export default function CustomerLayout() {
         </Link>
         </div>
       </header>
+      <NotifyBar />
       <Outlet />
       <InstallPrompt />
     </div>

@@ -8,8 +8,8 @@ Built in stages:
 |---|---|---|
 | 1 | Admin panel and photo upload | ✅ done |
 | 2 | Customer catalogue (grid, search, filter, gallery, install popup) | ✅ done |
-| 3 | WhatsApp button and link preview | ✅ ready to test |
-| 4 | Push notifications | |
+| 3 | WhatsApp button and link preview | ✅ done |
+| 4 | Push notifications | ✅ ready to test |
 
 ---
 
@@ -118,6 +118,28 @@ Tip: to see the popup again while testing, use a private/incognito tab.
 
 WhatsApp remembers previews. If you shared a link before Stage 3, add `?v=2` to the end to see the new preview.
 
+## Stage 4 setup: push notifications (about 5 minutes)
+
+1. **Supabase → SQL Editor → New query**: paste and run
+   `supabase/migrations/20261204000002_stage4_push.sql`. It should say "Success".
+2. **Supabase → Edge Functions → Deploy a new function → Via Editor**: name it exactly
+   `notify-product`, paste `supabase/functions/notify-product/index.ts`, click **Deploy**.
+3. Open your app's `/admin` → **Settings** → **Push notifications** → **Set up notifications** (Owner, once).
+
+## Stage 4 test checklist
+
+- [ ] **Android:** open the catalogue in Chrome (or the installed app) → yellow bar
+      "Get notified when new bags arrive" → **Enable notifications** → allow → "Notifications are on ✓".
+- [ ] **iPhone (iOS 16.4 or newer):** in Safari the bar says to add the app to the Home Screen first
+      (**How?** shows the steps). Open the app from the Home Screen icon → bar → **Enable notifications** → Allow.
+- [ ] Admin **Settings → Push notifications** shows the number of subscribed phones.
+- [ ] **Add product** with photos → **Publish and notify** → confirm → message "notification sent to N phones".
+- [ ] The phone gets ONE notification ("New bag: …") with the photo (Android). Tapping it opens that bag.
+- [ ] Pressing again does not send a second notification for the same product.
+- [ ] Products published before Stage 4 show a **Send notification** button (once).
+
+Phones that uninstall the app or turn notifications off are removed automatically the next time you send.
+
 ## How it is built
 
 - `src/customer/` – customer catalogue (`/`) and product page (`/p/<id>`), plus the install popup.
@@ -131,6 +153,7 @@ WhatsApp remembers previews. If you shared a link before Stage 3, add `?v=2` to 
   - Only signed-in team members can add or edit; only the Owner can delete products, change settings or manage staff.
   - `save_product` saves a product and its ordered photo list in one step.
 - `supabase/functions/manage-staff/` – server function for adding/removing team members.
+- `supabase/functions/notify-product/` – sends one Web Push notification per product to every subscribed phone; removes expired subscriptions.
 
 Note: photo files are in a public bucket with random file names. A hidden product's photos can't be found by customers in the app, but anyone who already has a photo's exact link can still open it.
 

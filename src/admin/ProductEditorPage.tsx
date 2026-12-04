@@ -269,7 +269,7 @@ export default function ProductEditorPage() {
     if (failed) return setError('Some photos failed to upload. Tap “Retry” or remove them.');
     if (status === 'published' && photos.length === 0) return setError('Add at least one photo before publishing.');
 
-    if (opts.notify && !window.confirm(`Publish “${name.trim()}” and send a notification to all customers?`)) return;
+    if (opts.notify && !window.confirm(`${currentStatus === 'published' ? 'Save' : 'Publish'} “${name.trim()}” and send a notification to all customers? This can only be sent once per product.`)) return;
 
     setBusy(true);
     const { data, error } = await supabase.rpc('save_product', {
@@ -291,9 +291,14 @@ export default function ProductEditorPage() {
 
     if (opts.notify) {
       try {
-        await sendProductNotification(productId);
+        const r = await sendProductNotification(productId);
+        window.alert(
+          r.sent === 0
+            ? 'Product published. No customers have turned on notifications yet.'
+            : `Product published and notification sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}.`,
+        );
       } catch (e) {
-        window.alert(`Product published, but the notification could not be sent: ${(e as Error).message}`);
+        window.alert(`Product published, but the notification was not sent: ${(e as Error).message}`);
       }
     }
     clearDraft(routeId);
@@ -539,6 +544,11 @@ export default function ProductEditorPage() {
             <button className="btn" disabled={disabled} onClick={() => save('hidden')}>
               Hide from customers
             </button>
+            {neverNotified && (
+              <button className="btn" disabled={disabled} onClick={() => save('published', { notify: true })}>
+                Send notification
+              </button>
+            )}
           </>
         )}
         {currentStatus === 'hidden' && (

@@ -268,3 +268,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
     background: rgba(244, 245, 248, 0.95); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
   }
 }
+
+/* Enable notifications bar */
+.notify-bar {
+  display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 1rem; background: #fff8e6; border-bottom: 1px solid #f3e2b3;
+  font-size: 0.9rem; line-height: 1.35;
+}
+.notify-bar > span:nth-child(2) { flex: 1; }
+.notify-bar .btn { flex: none; }
+.notify-bar .bell { font-size: 1.2rem; }
+.notify-bar.done { background: #e7f6ee; border-color: #c4e6d2; }
+.notify-bar.muted-bar { background: #f1f2f5; border-color: var(--line); color: var(--muted); }

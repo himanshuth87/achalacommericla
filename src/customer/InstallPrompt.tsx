@@ -43,6 +43,13 @@ export default function InstallPrompt() {
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), SHOW_AFTER_MS);
+    const showSteps = () => {
+      setMode(currentMode());
+      setClosed(false);
+      setReady(true);
+      setShowSteps(true);
+    };
+    window.addEventListener('show-install-steps', showSteps);
     const off = onInstallChange(() => {
       if (getInstallPrompt()) localStorage.removeItem('app-installed');
       setMode(currentMode());
@@ -50,6 +57,7 @@ export default function InstallPrompt() {
     return () => {
       clearTimeout(t);
       off();
+      window.removeEventListener('show-install-steps', showSteps);
     };
   }, []);
 

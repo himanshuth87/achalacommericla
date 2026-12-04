@@ -3,21 +3,9 @@ import { formatDateTime, friendlyError } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { AdminRole, Profile } from '../lib/types';
 import { useAuth } from './AuthContext';
+import { callFunction } from '../lib/notify';
 
-async function callManageStaff(body: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke('manage-staff', { body });
-  if (error) {
-    // Show the message the server function sent back, if any
-    let message = error.message;
-    const ctx = (error as { context?: Response }).context;
-    if (ctx && typeof ctx.json === 'function') {
-      const j = await ctx.json().catch(() => null);
-      if (j?.error) message = j.error;
-    }
-    throw new Error(message);
-  }
-  return data;
-}
+const callManageStaff = (body: Record<string, unknown>) => callFunction('manage-staff', body);
 
 export default function SettingsPage() {
   const { profile, signOut, session } = useAuth();
@@ -37,6 +25,7 @@ export default function SettingsPage() {
       {isOwner ? (
         <>
           <WhatsAppSettings />
+          <NotificationSettings />
           <StaffSettings myId={profile!.id} />
         </>
       ) : (
@@ -177,6 +166,72 @@ function StaffSettings({ myId }: { myId: string }) {
         {msg && <p className={msg.startsWith('Added') ? 'ok' : 'error'}>{msg}</p>}
         <button className="btn primary" disabled={busy}>Add member</button>
       </form>
+    </section>
+  );
+}
+
+function b64url(buf: ArrayBuffer): string {
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function NotificationSettings() {
+  const [ready, setReady] = useState<boolean | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const { data, error } = await supabase.from('settings').select('*').eq('id', 1).single();
+    if (error) return setMsg(friendlyError(error));
+    const hasColumn = data && 'vapid_public_key' in data;
+    if (!hasColumn) return setMsg('Run the Stage 4 SQL file in Supabase first (see README).');
+    setReady(!!data.vapid_public_key);
+    const { data: n } = await supabase.rpc('push_subscriber_count');
+    setCount(typeof n === 'number' ? n : 0);
+  }
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function setup() {
+    if (!window.confirm('Set up push notifications now? This is done only once.')) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      // The key pair is made here in your browser; the private half goes straight to the database,
+      // where only the server function can read it.
+      const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      const pub = b64url(await crypto.subtle.exportKey('raw', kp.publicKey));
+      const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+      const { error } = await supabase.rpc('set_push_keys', { p_public: pub, p_private: jwk.d });
+      if (error) throw error;
+      setMsg('Notifications are set up ✓');
+      await load();
+    } catch (e) {
+      setMsg(friendlyError(e));
+    }
+    setBusy(false);
+  }
+
+  return (
+    <section className="card">
+      <h2>Push notifications</h2>
+      {ready === true && (
+        <p>
+          ✅ Set up. <strong>{count ?? '…'}</strong> phone{count === 1 ? '' : 's'} subscribed.
+          <br />
+          <span className="muted small">Use “Publish and notify” on a product to send one notification.</span>
+        </p>
+      )}
+      {ready === false && (
+        <>
+          <p className="muted">Customers can't turn on notifications until this is set up.</p>
+          <button className="btn primary" disabled={busy} onClick={setup}>
+            {busy ? 'Setting up…' : 'Set up notifications'}
+          </button>
+        </>
+      )}
+      {msg && <p className={msg.endsWith('✓') ? 'ok' : 'error'}>{msg}</p>}
     </section>
   );
 }
